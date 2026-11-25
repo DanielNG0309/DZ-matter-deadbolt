@@ -1,0 +1,24 @@
+# Build output
+build/
+build_*/
+**/build/
+build*.log
+__pycache__/
+*.pyc
+.venv/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# MCUboot signing key (never commit; back it up, see lock_matter/README.md)
+lock_matter/keys/
+# Memfault project key (lock_matter/README.md, "Memfault project key")
+lock_matter/memfault_key.conf
+# Key shared with the buzzer (lock_matter/README.md, "Buzz + door")
+lock_matter/door_link_key.conf
+# BLE fallback pairing passkey (lock_matter/README.md, "BLE fallback")
+lock_matter/ble_passkey.conf

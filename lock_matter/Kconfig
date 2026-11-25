@@ -1,0 +1,160 @@
+#
+# Copyright (c) 2021 Nordic Semiconductor
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+mainmenu "Matter Lock sample application"
+
+config LOCK_PASS_CREDENTIALS_TO_SET_LOCK_STATE
+	bool "Pass used credentials when setting the lock state"
+	help
+	  This option should stay disabled until TC-DRLK-2.3 is fixed.
+	  Related issue: https://github.com/project-chip/connectedhomeip/issues/38222
+
+config LOCK_MOVE_TIMEOUT_MS
+	int "Servo move timeout in milliseconds"
+	default 2000
+	range 500 9000
+	help
+	  A lock or unlock move stops (relay off) if the target reed hasn't closed by then; the
+	  bolt then reports NotFullyLocked. A normal move takes about 0.8 s.
+
+config LOCK_BATTERY_UPDATE_INTERVAL_S
+	int "Fuel gauge update interval on battery, in seconds"
+	default 60
+	range 1 600
+	help
+	  How often the nPM1300 is read and nRF Fuel Gauge updated while running on the battery.
+
+config LOCK_BATTERY_CHARGING_UPDATE_INTERVAL_S
+	int "Fuel gauge update interval with USB power, in seconds"
+	default 5
+	range 1 600
+	help
+	  Shorter while charging, as nRF Fuel Gauge recommends (state-of-health estimate, time
+	  to full); USB pays for it.
+
+config LOCK_BATTERY_MOVE_CURRENT_MA
+	int "Servo + relay current during a move, in mA"
+	default 300
+	help
+	  The gauge never sees a move: the servo (battery -> relay -> servo) bypasses the
+	  nPM1300, and the relay coil, on 3V3 through the PMIC, only draws while updates are held
+	  off. So it adds this current for the duration of each move. PPK2 at 3.9 V, 2026-10-29:
+	  servo 187 mA average over a move (lock 0.61 s, unlock 0.67 s) + relay coil and awake
+	  XIAO 110 mA from the battery.
+
+config LOCK_BATTERY_IDLE_CURRENT_UA
+	int "Average idle drain given to the fuel gauge, in uA"
+	default 45
+	range 1 4999
+	help
+	  The nPM1300 can't measure the idle current (IBAT isn't accurate under 5 mA), so on
+	  battery the gauge gets this value instead of the reading. About 26 uA of idle (door
+	  build, measured) plus about 20 uA for the LiPo's self-discharge, which no current
+	  reading shows.
+
+config LOCK_BATTERY_STATE_SAVE_INTERVAL_MIN
+	int "Fuel gauge state save interval, in minutes"
+	default 60
+	help
+	  The fuel gauge state is saved to settings this often (and when a charge completes), so
+	  a reset or an update resumes it instead of starting from the voltage alone.
+
+config DOOR_LINK_KEY
+	string "Key shared with the buzzer, 64 hex digits"
+	help
+	  Checks the "Buzz + door" message. Set in door_link_key.conf, which stays out of git.
+
+if DOOR_LOCK_NUS_SERVICE
+
+config LOCK_BLE_PASSKEY
+	int "BLE fallback pairing passkey"
+	range 0 999999
+	help
+	  Fixed passkey for pairing a phone to the BLE fallback (src/ble_fallback.cpp); the phone
+	  takes it as six digits, with leading zeros. Set in ble_passkey.conf, which stays out of
+	  git.
+
+config LOCK_BLE_FALLBACK_DELAY_S
+	int "Time without a border router before the BLE fallback starts, in seconds"
+	default 30
+	range 10 3600
+	help
+	  Covers a hub reboot or a short Thread dropout without opening the fallback.
+
+endif # DOOR_LOCK_NUS_SERVICE
+
+config LOCK_POWER_STEPS
+	bool "Idle-current bench test"
+	help
+	  src/power_steps.cpp: switches SMP advertising and the console UART off one at a time
+	  after boot, for a PPK2 capture (power_test.conf). Not for normal builds.
+
+config STATE_LEDS
+	bool "Use LEDs to indicate the device state"
+	default y
+	help
+	  Use LEDs to render the current state of the device such as the progress of commissioning of
+	  the device into a network or the factory reset initiation. Note that setting this option to
+	  'n' does not disable the LED indicating the state of the simulated bolt.
+# Sample configuration used for Thread networking
+if OPENTHREAD
+
+choice OPENTHREAD_NORDIC_LIBRARY_CONFIGURATION
+	default OPENTHREAD_NORDIC_LIBRARY_MTD
+endchoice
+
+choice OPENTHREAD_DEVICE_TYPE
+	default OPENTHREAD_MTD
+endchoice
+
+config CHIP_ENABLE_ICD_SUPPORT
+	default y
+
+# Reduce Thread TX output power to 0 dBm for SED device
+config OPENTHREAD_DEFAULT_TX_POWER
+	default 0
+
+endif # OPENTHREAD
+
+# Increase the storage capacity if the schedules are enabled with secure storage
+# This also implies increasing of the OT and Matter stacks because some operations
+# performed during commissioning seem to allocate stack buffers based on the
+# maximum possible secure asset size.
+if DOOR_LOCK_MATTER_ACCESS_SCHEDULES && MATTER_SECURE_STORAGE_BACKEND
+
+config MATTER_SECURE_STORAGE_MAX_ENTRY_NUMBER
+	default 128
+
+config TRUSTED_STORAGE_BACKEND_AEAD_MAX_DATA_SIZE
+	default 3072
+
+config OPENTHREAD_THREAD_STACK_SIZE
+	default 7168
+
+config CHIP_TASK_STACK_SIZE
+	default 10240
+
+config MAIN_STACK_SIZE
+	default 7168
+
+endif
+
+# Workaround for KRKNWK-20979.
+# We must use BT multirole for pairing to work after Matter commissioning.
+# TODO: Remove this once the issue is fixed.
+choice BT_LL_SOFTDEVICE_VARIANT
+	default BT_LL_SOFTDEVICE_MULTIROLE if SOC_SERIES_NRF54L && BT_SMP
+endchoice
+
+configdefault CHIP_DEVICE_PRODUCT_FINISH
+    default "matte"
+
+configdefault CHIP_DEVICE_PRODUCT_COLOR
+    default "navy"
+
+source "$(ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR)/config/nrfconnect/chip-module/Kconfig.features"
+source "$(ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR)/config/nrfconnect/chip-module/Kconfig.defaults"
+source "Kconfig.zephyr"

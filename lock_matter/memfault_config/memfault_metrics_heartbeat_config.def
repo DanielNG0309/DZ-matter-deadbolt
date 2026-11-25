@@ -1,0 +1,17 @@
+/* Lock metrics, one value per heartbeat (every 6 h), counted in bolt_lock_manager.cpp. */
+
+/* Servo moves from Matter commands or auto-relock, whatever their result. */
+MEMFAULT_METRICS_KEY_DEFINE(lock_moves, kMemfaultMetricType_Unsigned)
+/* Moves that ended off their target reed (LockJammed). */
+MEMFAULT_METRICS_KEY_DEFINE(lock_jams, kMemfaultMetricType_Unsigned)
+/* Reed changes with no move running (bolt turned by hand). */
+MEMFAULT_METRICS_KEY_DEFINE(lock_manual_turns, kMemfaultMetricType_Unsigned)
+/* Time spent moving, ms: divided by lock_moves it gives the average move (normally
+ * ~800 ms), which goes up as the bolt or the gears wear.
+ */
+MEMFAULT_METRICS_KEY_DEFINE(lock_move_ms_total, kMemfaultMetricType_Unsigned)
+
+/* Battery voltage at the last fuel gauge update, mV (battery.cpp). The state of charge is
+ * Memfault's built-in battery_soc_pct.
+ */
+MEMFAULT_METRICS_KEY_DEFINE(battery_mv, kMemfaultMetricType_Unsigned)

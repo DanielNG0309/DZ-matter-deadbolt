@@ -1,0 +1,2 @@
+/* The BLE fallback didn't start at boot (src/ble_fallback.cpp); the lock works without it. */
+MEMFAULT_TRACE_REASON_DEFINE(BleFallbackInit)

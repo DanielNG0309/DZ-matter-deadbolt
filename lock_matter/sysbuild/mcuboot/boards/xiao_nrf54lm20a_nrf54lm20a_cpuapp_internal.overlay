@@ -1,0 +1,40 @@
+/*
+ * MCUboot on the XIAO, internal RRAM only. The vendored board sets
+ * zephyr,code-partition = &slot0_partition for every image; MCUboot belongs at 0x0.
+ */
+
+#include <door_lock/common/nrf54lm20_cpuapp_internal_partitions.dtsi>
+
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+/* The v3.5 board's usbhs node does not match the v3.4.1 wrapper driver. */
+&usbhs {
+	status = "disabled";
+};
+
+&usbhs_wrapper {
+	status = "disabled";
+};
+
+/* The nPM1300 drivers need kernel mutexes and MCUboot runs single-threaded; the PMIC keeps its
+ * OTP defaults until the application initialises it.
+ */
+&pmic_i2c {
+	status = "disabled";
+};
+
+&pmic {
+	status = "disabled";
+};
+
+&pmic_charger {
+	status = "disabled";
+};
+
+&{/pmic-i2c/npm1300@6b/regulators} {
+	status = "disabled";
+};

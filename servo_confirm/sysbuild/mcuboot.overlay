@@ -1,0 +1,38 @@
+/* The vendored board sets zephyr,code-partition = &slot0_partition for every image, which
+ * links MCUboot at 0x10000 and the chip locks up at reset. MCUboot belongs at 0x0.
+ */
+/ {
+	chosen {
+		zephyr,code-partition = &boot_partition;
+	};
+};
+
+/* Same fix as the app overlay: the v3.5 board's usbhs node does not match the v3.4.1
+ * wrapper driver, and MCUboot does not need USB.
+ */
+&usbhs {
+	status = "disabled";
+};
+
+&usbhs_wrapper {
+	status = "disabled";
+};
+
+/* The nPM1300 drivers need kernel mutexes and MCUboot runs single-threaded; the PMIC keeps its
+ * OTP defaults until the application initialises it.
+ */
+&pmic_i2c {
+	status = "disabled";
+};
+
+&pmic {
+	status = "disabled";
+};
+
+&pmic_charger {
+	status = "disabled";
+};
+
+&{/pmic-i2c/npm1300@6b/regulators} {
+	status = "disabled";
+};

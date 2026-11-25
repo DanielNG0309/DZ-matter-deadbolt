@@ -1,0 +1,76 @@
+/*
+ * Servo signal on XIAO D3 = P1.29 (220 R in series, off-board).
+ * Reeds to GND: D1 = P1.31 bolt LOCKED, D2 = P1.30 bolt UNLOCKED (active-low).
+ * Relay module IN (servo power switch, active-high): D10 = P1.06.
+ * PWM21 is used so the board's pwm20 LED mapping is untouched; pwm20 is
+ * disabled so the RGB LED pins stay plain GPIOs for the heartbeat.
+ */
+
+/ {
+	/* The v3.5 board chooses the Zephyr LL (bt_hci_controller); on v3.4.1 use the
+	 * SoftDevice Controller like the nrf54lm20dk does.
+	 */
+	chosen {
+		zephyr,bt-hci = &bt_hci_sdc;
+	};
+
+	zephyr,user {
+		pwms = <&pwm21 0 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+		/* External ~1M pull-ups to 3V3 on the perfboard; the internal ones are off
+		 * (they would draw ~250 uA with one reed closed).
+		 */
+		reed-locked-gpios = <&xiao_d 1 GPIO_ACTIVE_LOW>;
+		reed-unlocked-gpios = <&xiao_d 2 GPIO_ACTIVE_LOW>;
+		relay-gpios = <&xiao_d 10 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&pinctrl {
+	pwm21_servo_default: pwm21_servo_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 29)>;
+		};
+	};
+
+	pwm21_servo_sleep: pwm21_servo_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 29)>;
+			low-power-enable;
+		};
+	};
+};
+
+&pwm21 {
+	status = "okay";
+	pinctrl-0 = <&pwm21_servo_default>;
+	pinctrl-1 = <&pwm21_servo_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&bt_hci_controller {
+	status = "disabled";
+};
+
+&bt_hci_sdc {
+	status = "okay";
+};
+
+&pwm20 {
+	status = "disabled";
+};
+
+/* D10 is SPI MOSI on the board; it drives the relay here. */
+&spi23 {
+	status = "disabled";
+};
+
+/* The v3.5 board's usbhs node does not match the v3.4.1 wrapper driver and
+ * native USB is not needed here (console goes through the SAMD11 bridge).
+ */
+&usbhs {
+	status = "disabled";
+};
+
+&usbhs_wrapper {
+	status = "disabled";
+};
