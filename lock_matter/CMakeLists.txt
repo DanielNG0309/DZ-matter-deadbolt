@@ -16,13 +16,15 @@ endif()
 list(APPEND EXTRA_CONF_FILE ${MEMFAULT_KEY_CONF})
 
 # Key shared with the buzzer, kept out of git: lock_matter/door_link_key.conf holds one line,
-# CONFIG_DOOR_LINK_KEY="<64 hex digits>" (README.md, "Buzz + door").
+# CONFIG_DOOR_LINK_KEY="<64 hex digits>" (README.md, "Buzz + door"). Without the file, the
+# build leaves the door link out.
 set(DOOR_LINK_KEY_CONF ${CMAKE_CURRENT_LIST_DIR}/door_link_key.conf)
-if(NOT EXISTS ${DOOR_LINK_KEY_CONF})
-  message(FATAL_ERROR "Missing ${DOOR_LINK_KEY_CONF}: create it with "
-    "CONFIG_DOOR_LINK_KEY=\"<64 hex digits>\", the same key as the buzzer")
+if(EXISTS ${DOOR_LINK_KEY_CONF})
+  list(APPEND EXTRA_CONF_FILE ${DOOR_LINK_KEY_CONF})
+else()
+  message(WARNING "No ${DOOR_LINK_KEY_CONF}: building without the door link")
+  list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/door_link_off.conf)
 endif()
-list(APPEND EXTRA_CONF_FILE ${DOOR_LINK_KEY_CONF})
 
 # BLE fallback pairing passkey, kept out of git: lock_matter/ble_passkey.conf holds one line,
 # CONFIG_LOCK_BLE_PASSKEY=<0-999999> (README.md, "BLE fallback").
@@ -66,7 +68,6 @@ target_sources(app PRIVATE
   src/app_task.cpp
   src/battery.cpp
   src/bolt_lock_manager.cpp
-  src/door_link.cpp
   src/main.cpp
   src/nor_dpd.c
   src/zcl_callbacks.cpp
@@ -74,6 +75,7 @@ target_sources(app PRIVATE
   ${LOCK_HW_DIR}/servo.c
 )
 
+target_sources_ifdef(CONFIG_LOCK_DOOR_LINK app PRIVATE src/door_link.cpp)
 target_sources_ifdef(CONFIG_LOCK_POWER_STEPS app PRIVATE src/power_steps.cpp)
 target_sources_ifdef(CONFIG_DOOR_LOCK_NUS_SERVICE app PRIVATE src/ble_fallback.cpp)
 target_sources_ifdef(CONFIG_MCUMGR_GRP_OS_RESET_HOOK app PRIVATE src/smp_reset_guard.cpp)

@@ -11,7 +11,9 @@
 #endif
 #include "bolt_lock_manager.h"
 #include "clusters/identify.h"
+#ifdef CONFIG_LOCK_DOOR_LINK
 #include "door_link.h"
+#endif
 #ifdef CONFIG_MCUMGR_GRP_OS_RESET_HOOK
 #include "smp_reset_guard.h"
 #endif
@@ -323,8 +325,10 @@ CHIP_ERROR AppTask::Init()
 
 	ReturnErrorOnFailure(Nrf::Matter::StartServer());
 
+#ifdef CONFIG_LOCK_DOOR_LINK
 	/* The Thread stack only exists from here on. */
 	DoorLink::Init();
+#endif
 
 #ifdef CONFIG_DOOR_LOCK_NUS_SERVICE
 	BleFallback::Init(to_underlying(AdvertisingPriority::NUS));

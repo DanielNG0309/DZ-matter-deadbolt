@@ -73,8 +73,9 @@ or an old counter does nothing. The listener only runs when a message arrives, s
 idle current.
 
 The key is shared with the buzzer. `lock_matter/door_link_key.conf` (gitignored) holds one
-line, `CONFIG_DOOR_LINK_KEY="<64 hex digits>"`, the same as the buzzer's; `CMakeLists.txt`
-stops if the file is missing. Rotate it by rebuilding and updating both devices.
+line, `CONFIG_DOOR_LINK_KEY="<64 hex digits>"`, the same as the buzzer's. Without the file,
+the build leaves the door link out (`door_link_off.conf`). Rotate the key by rebuilding and
+updating both devices.
 
 ## BLE fallback
 
@@ -173,6 +174,9 @@ update would need a button press to pair again.
 adds it to the build and stops if the file is missing. The key only lets a device post data
 to the project, and the lock hands it to anyone who connects over BLE (that's how a gateway
 knows where to upload), so it isn't a real secret, but it stays out of git.
+
+Set `CONFIG_MEMFAULT_NCS_DEVICE_ID` in `prj.conf` to your own ID, one per lock: Memfault
+merges data from devices with the same ID.
 
 ## Build
 

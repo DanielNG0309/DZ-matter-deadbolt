@@ -62,8 +62,16 @@ config LOCK_BATTERY_STATE_SAVE_INTERVAL_MIN
 	  The fuel gauge state is saved to settings this often (and when a charge completes), so
 	  a reset or an update resumes it instead of starting from the voltage alone.
 
+config LOCK_DOOR_LINK
+	bool "Buzz + door: unlock from a signed UDP message"
+	default y
+	help
+	  Listens for the intercom buzzer's "Buzz + door" message (src/door_link.cpp). The
+	  build turns it off when door_link_key.conf is missing.
+
 config DOOR_LINK_KEY
 	string "Key shared with the buzzer, 64 hex digits"
+	depends on LOCK_DOOR_LINK
 	help
 	  Checks the "Buzz + door" message. Set in door_link_key.conf, which stays out of git.
 
