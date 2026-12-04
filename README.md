@@ -6,7 +6,7 @@ servo power, and two reed switches sense the bolt position.
 
 | Folder | What |
 |---|---|
-| `lock_matter/` | Matter door-lock firmware (nRF Door Lock and Access Control Add-on v1.2.1, NCS v3.4.1): servo/relay/reeds, auto-relock (2 min default, settable from the controller), battery gauge, Thread SED with a 1 s poll, LockJammed alarm, BLE DFU, Memfault. |
+| `lock_matter/` | Matter door-lock firmware (nRF Door Lock and Access Control Add-on v1.2.2, NCS v3.4.1): servo/relay/reeds, auto-relock (2 min default, settable from the controller), battery gauge, Thread SED with a 1 s poll, LockJammed alarm, BLE DFU, Memfault. |
 | `servo_confirm/` | Bench firmware: BLE GATT + shell control of the servo, relay and reeds (NCS v3.4.1). Also holds the XIAO board files and the servo/reed driver that `lock_matter` builds against (`BOARD_ROOT`). |
 
 ## Hardware

@@ -1,8 +1,8 @@
 # lock_matter
 
 Matter-over-Thread door-lock firmware for the XIAO nRF54LM20A deadbolt. Based on
-`applications/matter-door-lock-app` from the nRF Door Lock and Access Control Add-on v1.2.1
-(NCS v3.4.1, ncs-matter v1.0.0).
+`applications/matter-door-lock-app` from the nRF Door Lock and Access Control Add-on v1.2.2
+(NCS v3.4.1, ncs-matter v1.0.1).
 
 ## What differs from the add-on app
 
