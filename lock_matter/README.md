@@ -25,7 +25,7 @@ Matter-over-Thread door-lock firmware for the XIAO nRF54LM20A deadbolt. Based on
   instead of GPIOTE IN channels, which kept the PERI power domain on in idle (about 16 µA).
   The LSM6DS3 IMU node and its bus (i2c30) are disabled in the overlay. The unused on-board NOR
   flash is put in deep power-down at boot (`src/nor_dpd.c`). The door build idles at about
-  26 µA from the battery (PPK2 at 4.06 V, XIAO with reeds and relay module).
+  25 µA from the battery (PPK2 at 4.06 V, XIAO with reeds and relay module).
   `ssed_test.conf` switches to SSED (CSL every 1 s): it averaged the same, since the lower
   floor is eaten by slower subscription keep-alives, so the door build stays SED.
 - **BLE DFU:** the add-on's DFU SMP service (the `dfu_smp` snippet's options, in `prj.conf`),
@@ -123,7 +123,7 @@ anyone who takes the lock off the door and reads it over SWD has it.
 - **Idle current:** IBAT isn't accurate under 5 mA and steps by about 1.09 mA in the 1 A range,
   so idle reads as 0 or a full step, and the gauge overestimated the drain about tenfold. On
   battery, a reading under 5 mA is replaced by `CONFIG_LOCK_BATTERY_IDLE_CURRENT_UA` (45 µA:
-  about 26 µA of idle plus self-discharge), and each update ends with
+  about 25 µA of idle plus self-discharge), and each update ends with
   `nrf_fuel_gauge_idle_set()` so the gauge knows what the sleep until the next one costs.
 - **Discharge limit:** the board DTS keeps the nPM1300's 1000 mA range. The 200 mA range
   would fit the measured peak, but the idle current is below the gauge's resolution in either
@@ -180,10 +180,21 @@ merges data from devices with the same ID.
 
 ## Build
 
-From the add-on workspace (NCS v3.4.1):
+In an nRF Door Lock and Access Control Add-on v1.2.2 workspace (NCS v3.4.1). Before the first
+build, create the files the build stops without, all gitignored:
+
+- `lock_matter/memfault_key.conf`: `CONFIG_MEMFAULT_NCS_PROJECT_KEY="<key>"` ("Memfault project key").
+- `lock_matter/ble_passkey.conf`: `CONFIG_LOCK_BLE_PASSKEY=<0-999999>` ("BLE fallback").
+- `lock_matter/keys/mcuboot-ed25519.pem`: the lock's MCUboot signing key ("Signing key").
+- `lock_matter/door_link_key.conf` (optional): `CONFIG_DOOR_LINK_KEY="<64 hex digits>"`, the same
+  key as the buzzer ("Buzz + door"). Without it the build leaves the door link out.
+
+This repo can live anywhere: run west from the workspace, with absolute paths to the repo
+(`<repo>`):
 
 ```
-west build -p -b xiao_nrf54lm20a/nrf54lm20a/cpuapp -d lock_matter/build lock_matter -- \
+cd <workspace>
+west build -p -b xiao_nrf54lm20a/nrf54lm20a/cpuapp -d <repo>/lock_matter/build <repo>/lock_matter -- \
   -DBOARD_ROOT=<repo>/servo_confirm -DFILE_SUFFIX=internal \
   -DSB_CONFIG_BOOT_SIGNATURE_KEY_FILE=\"<repo>/lock_matter/keys/mcuboot-ed25519.pem\"
 ```
